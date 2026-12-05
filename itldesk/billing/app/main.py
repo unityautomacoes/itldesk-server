@@ -492,12 +492,53 @@ def _downloads():
         return files
     for name in names:
         path = os.path.join(config.DOWNLOADS_DIR, name)
-        if os.path.isfile(path) and name.lower().endswith((".exe", ".msi")):
-            kind = "Instalador MSI (empresas / GPO)" if name.lower().endswith(".msi") else "Instalador para Windows"
-            files.append({"name": name, "size_mb": round(os.path.getsize(path) / 1048576), "kind": kind})
+        ext = os.path.splitext(name.lower())[1]
+        if os.path.isfile(path) and ext in _DOWNLOAD_KINDS:
+            files.append({"name": name, "size_mb": round(os.path.getsize(path) / 1048576), "kind": _DOWNLOAD_KINDS[ext]})
     # .exe primeiro: é o que a maioria deve baixar
-    files.sort(key=lambda f: not f["name"].lower().endswith(".exe"))
+    order = list(_DOWNLOAD_KINDS)
+    files.sort(key=lambda f: order.index(os.path.splitext(f["name"].lower())[1]))
     return files
+
+
+_DOWNLOAD_KINDS = {
+    ".exe": "Instalador para Windows",
+    ".msi": "Instalador MSI (empresas / GPO)",
+    ".deb": "Linux: Ubuntu 22.04+ / Debian 12+",
+}
+_RELEASE_TAG = re.compile(r"^v\d+\.\d+\.\d+$")
+_RELEASE_FILE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+
+
+def _latest_release() -> str:
+    try:
+        with open(os.path.join(config.RELEASES_DIR, "latest"), encoding="utf-8") as fh:
+            tag = fh.read().strip()
+    except OSError:
+        return ""
+    return tag if _RELEASE_TAG.match(tag) else ""
+
+
+# O app pergunta aqui se há versão nova (POST com dados do sistema, ignorados)
+@app.api_route("/version/latest", methods=["GET", "POST"])
+def version_latest():
+    tag = _latest_release()
+    return JSONResponse({"url": f"https://{config.HOST}/releases/{tag}" if tag else ""})
+
+
+@app.get("/releases/{tag}")
+def release_page(tag: str):
+    return RedirectResponse("/#download", status_code=302)
+
+
+@app.get("/releases/{tag}/{name}")
+def release_file(tag: str, name: str):
+    path = os.path.join(config.RELEASES_DIR, tag, name)
+    if not (_RELEASE_TAG.match(tag) and _RELEASE_FILE.match(name) and os.path.isfile(path)):
+        return HTMLResponse("Arquivo não encontrado.", status_code=404)
+    if name.endswith((".json", ".sig")):
+        return FileResponse(path, media_type="application/json")
+    return FileResponse(path, filename=name, media_type="application/octet-stream")
 
 
 @app.get("/", response_class=HTMLResponse)

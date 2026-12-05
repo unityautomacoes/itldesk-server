@@ -1,8 +1,9 @@
 # UnityDesk - HTTPS automático (Let's Encrypt)
 {$ITLDESK_HOST} {
 	encode gzip
-	# cobrança (/cobranca) e site de vendas (/, /assinar, /download, /termos)
-	@billing path /cobranca* / /assinar* /download/* /termos
+	# cobrança (/cobranca), site de vendas (/, /assinar, /download, /termos)
+	# e atualizações do app (/version/latest, /releases/...)
+	@billing path /cobranca* / /assinar* /download/* /termos /version/* /releases/*
 	handle @billing {
 		reverse_proxy billing:8000
 	}

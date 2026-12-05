@@ -92,6 +92,7 @@ services:
       - SUPPORT_EMAIL=${SUPPORT_EMAIL:-}
     volumes:
       - ./downloads:/downloads:ro      # instaladores oferecidos no site (/download/...)
+      - ./releases:/releases:ro        # atualizações do app, assinadas por tools/publish_release.py
       - ./billing-data:/billing        # banco da cobrança
       - ./api-data:/rdapi              # cria técnicos no banco do painel
       - ./data:/data                   # grava a lista de técnicos liberados lida pelo hbbs

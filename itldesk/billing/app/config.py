@@ -30,6 +30,7 @@ JOB_INTERVAL_SECONDS = _int("BILLING_JOB_INTERVAL", 300)
 SIGNUP_MODE = os.environ.get("BILLING_SIGNUP_MODE", "trial")  # trial | pending (pagar antes de liberar)
 SIGNUPS_PER_IP_PER_DAY = _int("BILLING_SIGNUPS_PER_IP_PER_DAY", 3)
 DOWNLOADS_DIR = os.environ.get("DOWNLOADS_DIR", "/downloads")
+RELEASES_DIR = os.environ.get("RELEASES_DIR", "/releases")  # <tag>/ com instaladores e metadados assinados; "latest" = tag atual
 SUPPORT_WHATSAPP = os.environ.get("SUPPORT_WHATSAPP", "").strip()   # ex.: 5511999999999
 SUPPORT_EMAIL = os.environ.get("SUPPORT_EMAIL", "").strip()
 COMPANY_NAME = os.environ.get("COMPANY_NAME", "Unity Automações")
